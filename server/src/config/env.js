@@ -28,6 +28,9 @@ const env = {
   GMAIL_CLIENT_SECRET: process.env.GMAIL_CLIENT_SECRET || '',
   GMAIL_REDIRECT_URI:
     process.env.GMAIL_REDIRECT_URI || 'http://localhost:5000/api/integrations/oauth/gmail/callback',
+  // How often (ms) the Gmail polling trigger checks connected inboxes for new
+  // unread mail matching an active workflow's trigger node. Default 2 minutes.
+  GMAIL_POLL_INTERVAL_MS: parseInt(process.env.GMAIL_POLL_INTERVAL_MS, 10) || 120000,
 
   GOOGLE_SHEETS_CLIENT_ID: process.env.GOOGLE_SHEETS_CLIENT_ID || process.env.GMAIL_CLIENT_ID || '',
   GOOGLE_SHEETS_CLIENT_SECRET:

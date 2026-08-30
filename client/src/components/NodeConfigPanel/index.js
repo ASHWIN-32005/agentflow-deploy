@@ -66,6 +66,12 @@ export default function NodeConfigPanel({ node, onChange, onDelete, onClose }) {
         className="mb-3 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-brand-400"
       />
 
+      <p className="mb-3 text-[11px] text-slate-400">
+        Node id (reference this node&apos;s output elsewhere with{' '}
+        <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-600">{`{{${node.id}.field}}`}</code>):{' '}
+        <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-600">{node.id}</code>
+      </p>
+
       <label className="mb-1 text-[11px] font-medium text-slate-500">Provider</label>
       <select
         value={provider}

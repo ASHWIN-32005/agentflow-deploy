@@ -4,10 +4,12 @@ const env = require('./config/env');
 const { connectDB } = require('./config/db');
 const { initSocket } = require('./config/socket');
 const executionQueue = require('./queues/executionQueue');
+const gmailPollerService = require('./services/gmailPollerService');
 
 async function main() {
   await connectDB();
   executionQueue.initQueue();
+  gmailPollerService.startPolling(env.GMAIL_POLL_INTERVAL_MS);
 
   const app = createApp();
   const httpServer = http.createServer(app);

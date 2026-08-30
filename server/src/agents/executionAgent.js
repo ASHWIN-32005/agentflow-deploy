@@ -11,7 +11,9 @@ const DEFAULT_ACTION_BY_PROVIDER = {
 
 function interpolate(str, context) {
   if (typeof str !== 'string') return str;
-  return str.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_match, path) => {
+  // Node ids are generated as `${type}-${n}` (e.g. "ai-2"), so the path
+  // segment between {{ }} must allow hyphens, not just \w (word chars).
+  return str.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_match, path) => {
     const value = path.split('.').reduce((acc, key) => (acc == null ? acc : acc[key]), context);
     return value === undefined || value === null ? '' : String(value);
   });

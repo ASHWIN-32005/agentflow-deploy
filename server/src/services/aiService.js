@@ -24,7 +24,21 @@ Given a natural-language automation request, respond with STRICT JSON only (no m
 }
 Node "type" must be one of: trigger, action, ai, logic, condition.
 Space nodes left-to-right using position.x increments of ~280 and keep position.y at 0 unless branching.
-Keep it to 3-7 nodes for a single automation. Use provider values from: gmail, slack, discord, google-sheets, ai, none.`;
+Keep it to 3-7 nodes for a single automation. Use provider values from: gmail, slack, discord, google-sheets, ai, none.
+
+A downstream node's config values may reference an earlier node's output with {{nodeId.field}}, and the
+workflow's run-time inputs with {{inputs.field}} (string interpolation, not real Handlebars).
+
+Gmail actions (set via data.config.action on a "gmail" action node): "send" ({to, subject, body}),
+"read" ({query, maxResults} -> {messages:[{id,threadId}]}), "read_full" (same but each message includes
+from/subject/body/snippet), "reply" ({inReplyToMessageId, body, to?, subject?} -> replies in-thread,
+defaulting "to"/"subject" from the original message when omitted), "mark_read" ({messageId}).
+A Gmail *trigger* node (provider "gmail") polls for new unread mail; its data.config may set
+{query, maxResults} (query is a Gmail search query, e.g. 'subject:invoice'; "is:unread" is always
+implied). When it fires, the matching message is available to every later node as {{inputs.email}}
+(fields: id, threadId, from, to, subject, snippet, body). Example "reply to every new email" workflow:
+trigger(gmail, {query:""}) -> ai(generate_reply) -> action(gmail, {action:"reply",
+inReplyToMessageId:"{{inputs.email.id}}", body:"{{<ai-node-id>.output}}"}).`;
 
 function buildDeterministicWorkflow(prompt) {
   const p = (prompt || '').toLowerCase();
@@ -72,11 +86,15 @@ function buildDeterministicWorkflow(prompt) {
     addNode('trigger', 'New form/email data', 'gmail', {});
     addNode('action', 'Append row to Google Sheet', 'google-sheets', { spreadsheet: 'Data', range: 'Sheet1!A:D' });
   } else if (p.includes('email') || p.includes('gmail') || p.includes('mail')) {
-    name = 'Email Automation';
-    tags = ['email'];
-    addNode('trigger', 'New email received', 'gmail', {});
-    addNode('ai', 'Draft AI reply', 'ai', { task: 'generate_reply' });
-    addNode('action', 'Send email via Gmail', 'gmail', {});
+    name = 'Email Auto-Reply Automation';
+    tags = ['email', 'auto-reply'];
+    addNode('trigger', 'New unread email received', 'gmail', { query: '', maxResults: 5 });
+    const aiId = addNode('ai', 'Draft AI reply', 'ai', { task: 'generate_reply' });
+    addNode('action', 'Reply via Gmail', 'gmail', {
+      action: 'reply',
+      inReplyToMessageId: '{{inputs.email.id}}',
+      body: `{{${aiId}.output}}`,
+    });
   } else {
     addNode('trigger', 'Manual trigger', 'none', {});
     addNode('ai', 'Process with AI', 'ai', { task: 'generic', prompt: prompt || 'Process the input' });
