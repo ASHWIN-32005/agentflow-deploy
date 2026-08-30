@@ -66,11 +66,15 @@ audit trail kept for every run.
 
 ## Live demo / backend
 
-Not deployed yet — this repository is ready to deploy following the
-architecture below. Once deployed, put the URLs here:
+Deployed on the architecture described below:
 
-- **Live app (Vercel):** _add your Vercel URL_
-- **Backend API (Render):** _add your Render URL_
+- **Live app (Vercel):** https://agentflow-deploy-five.vercel.app
+- **Backend API (Render):** https://agentflow-deploy.onrender.com
+- **Database:** MongoDB Atlas (free M0 cluster)
+
+Note: the backend is on Render's free tier, so it spins down after
+inactivity — the first request after a period of idle time can take
+~50 seconds to wake it back up.
 
 ## Screenshots
 
