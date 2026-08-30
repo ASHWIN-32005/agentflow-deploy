@@ -1,0 +1,16 @@
+{
+  "name": "agentflow-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agentic AI Automation Platform (Agentflow_AI) — monorepo root. Run `npm run setup` once, then `npm run dev` to start both the client and server for local development.",
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build:client": "npm run build --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
